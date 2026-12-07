@@ -1,0 +1,80 @@
+# Publishes to npm when a GitHub Release is published, with npm Trusted Publishing (OIDC):
+# no NPM_TOKEN. One-time setup on npmjs.com, after the first manual publish:
+#   beeper-mcp → Settings → Trusted Publisher → GitHub Actions
+#   owner aorizondo, repository beeper-mcp, workflow release.yml, no environment.
+# Tag the release v<package.json version>. Prereleases (or versions with "-") go to dist-tag "next".
+# A release created with the workflow GITHUB_TOKEN does not trigger this; use the UI or `gh release create`.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest # trusted publishing only works on GitHub-hosted runners
+    permissions:
+      contents: read
+      id-token: write # OIDC for npm trusted publishing
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false # never cache in a release job
+
+      - name: Ensure npm >= 11.5.1 (OIDC publish)
+        run: |
+          npm install -g npm@^11.5.1
+          npm --version
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Check tag matches package.json version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "v$VERSION" ] && [ "$TAG" != "$VERSION" ]; then
+            echo "::error::Release tag '$TAG' does not match package.json version '$VERSION' (expected v$VERSION)"
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test # also builds dist/
+
+      - name: Is this version already published?
+        id: check
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if npm view "beeper-mcp@$VERSION" version >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::beeper-mcp@$VERSION is already on npm, skipping"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish (provenance is automatic with OIDC)
+        if: steps.check.outputs.published == 'false'
+        env:
+          IS_PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "$IS_PRERELEASE" = "true" ] || [[ "$VERSION" == *-* ]]; then
+            npm publish --tag next
+          else
+            npm publish
+          fi

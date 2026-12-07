@@ -1,0 +1,64 @@
+{
+  "name": "beeper-mcp",
+  "version": "0.1.0",
+  "description": "Beeper MCP server: chat tools and push events over stdio or HTTP (`beeper-mcp serve`), plus a setup web UI for Beeper Server",
+  "license": "MIT",
+  "author": "Antonio Orizondo Leyva",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aorizondo/beeper-mcp.git"
+  },
+  "homepage": "https://github.com/aorizondo/beeper-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/aorizondo/beeper-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "beeper",
+    "messaging",
+    "chat",
+    "whatsapp",
+    "telegram",
+    "events",
+    "automations",
+    "opencode",
+    "claude-code"
+  ],
+  "type": "module",
+  "bin": {
+    "beeper-mcp": "dist/src/index.js"
+  },
+  "main": "dist/src/index.js",
+  "files": [
+    "dist/src",
+    "skills",
+    "ui",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/src/index.js",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "npm run build && bun test/tools.test.ts && bun test/serve.test.ts",
+    "test:gateway": "npm run build && node test/gateway.test.mjs",
+    "prepublishOnly": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "qrcode": "^1.5.4",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@types/node": "^22.0.0",
+    "@types/qrcode": "^1.5.6",
+    "bun-types": "^1.1.0",
+    "typescript": "^5.5.0"
+  }
+}

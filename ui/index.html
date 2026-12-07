@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Beeper MCP</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div id="login" class="login" hidden>
+      <form id="login-form" class="card login-card">
+        <h1>Beeper MCP</h1>
+        <p>Sign in to the server console.</p>
+        <label>Password <input id="login-password" type="password" autocomplete="current-password" required /></label>
+        <button type="submit">Sign in</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </div>
+
+    <div id="app" hidden>
+      <header class="top">
+        <div>
+          <strong>Beeper MCP</strong>
+          <span id="server-state" class="muted"></span>
+        </div>
+        <button id="logout" class="ghost" type="button">Sign out</button>
+      </header>
+
+      <div id="warning" class="warning" hidden>
+        The UI is open: <code>BEEPER_UI_PASSWORD</code> is not set. Anyone who can reach this port can change the setup.
+      </div>
+
+      <main>
+        <section class="card">
+          <h2>Status</h2>
+          <div id="status" class="muted">Loading…</div>
+        </section>
+
+        <section class="card">
+          <h2>Sign in to Beeper</h2>
+          <p class="muted">A code arrives by email. Then verify this server from Beeper Desktop or the phone app.</p>
+          <form id="login-start-form" class="row">
+            <input id="login-email" type="email" placeholder="you@example.com" required />
+            <button type="submit">Send code</button>
+          </form>
+          <form id="login-code-form" class="row" hidden>
+            <input id="login-code" inputmode="numeric" placeholder="Code from the email" required />
+            <button type="submit">Sign in</button>
+          </form>
+          <pre id="login-result" class="output" hidden></pre>
+        </section>
+
+        <section class="card">
+          <h2>Device verification</h2>
+          <div class="row">
+            <button id="verification-start" type="button">Start verification</button>
+            <button id="verifications-refresh" class="ghost" type="button">Refresh</button>
+          </div>
+          <div id="verifications" class="stack"></div>
+          <details>
+            <summary>Recovery key</summary>
+            <form id="recovery-form" class="row">
+              <input id="recovery-key" placeholder="Recovery key" required />
+              <button type="submit">Verify</button>
+            </form>
+            <div class="row">
+              <button id="recovery-reset" class="ghost" type="button">Create a new recovery key</button>
+              <input id="recovery-new" placeholder="New key (from the previous step)" />
+              <button id="recovery-confirm" class="ghost" type="button">Confirm saved</button>
+            </div>
+          </details>
+        </section>
+
+        <section class="card">
+          <h2>Link an account</h2>
+          <div class="row">
+            <select id="bridge-select"><option value="">Choose a bridge…</option></select>
+            <select id="flow-select"><option value="">Default flow</option></select>
+            <button id="link-start" type="button">Start</button>
+          </div>
+          <div id="link-session" class="stack"></div>
+        </section>
+
+        <section class="card">
+          <h2>WhatsApp pairing code</h2>
+          <p class="muted">For a self-hosted bridge (for example <code>sh-whatsapp</code>). On the phone: Linked devices → Link a device → Link with phone number.</p>
+          <form id="pair-form" class="row">
+            <input id="pair-bridge" placeholder="sh-whatsapp" required />
+            <input id="pair-phone" placeholder="+15551234567" required />
+            <button type="submit">Get code</button>
+          </form>
+          <div id="pairing" class="stack"></div>
+        </section>
+
+        <section class="card">
+          <h2>bbctl (self-hosted bridges)</h2>
+          <div id="bbctl" class="muted">Checking…</div>
+          <form id="bbctl-start-form" class="row">
+            <input id="bbctl-email" type="email" placeholder="you@example.com" required />
+            <button type="submit">Start bbctl sign-in</button>
+          </form>
+          <form id="bbctl-code-form" class="row" hidden>
+            <input id="bbctl-code" placeholder="Code from the email" required />
+            <button type="submit">Submit code</button>
+          </form>
+          <pre id="bbctl-output" class="output" hidden></pre>
+        </section>
+
+        <section class="card">
+          <h2>Bridge logins</h2>
+          <div class="row">
+            <select id="logins-bridge"><option value="">Choose a bridge…</option></select>
+            <button id="logins-load" type="button">Load</button>
+          </div>
+          <div id="logins" class="stack"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
