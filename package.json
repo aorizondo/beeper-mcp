@@ -1,6 +1,6 @@
 {
   "name": "beeper-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Beeper MCP server: chat tools and push events over stdio or HTTP (`beeper-mcp serve`), plus a setup web UI for Beeper Server",
   "license": "MIT",
   "author": "Antonio Orizondo Leyva",

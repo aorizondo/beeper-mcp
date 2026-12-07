@@ -94,8 +94,10 @@ function readTokenFile(file: string): { token?: string; found: boolean } {
   if (!text) return { found: true }
   if (text.startsWith("{")) {
     try {
-      const parsed = JSON.parse(text) as { accessToken?: unknown }
-      return { token: typeof parsed.accessToken === "string" ? parsed.accessToken.trim() : undefined, found: true }
+      // `{accessToken}`, or a Beeper CLI target file (`~/.beeper/targets/*.json`) with `{auth: {accessToken}}`.
+      const parsed = JSON.parse(text) as { accessToken?: unknown; auth?: { accessToken?: unknown } }
+      const token = typeof parsed.accessToken === "string" ? parsed.accessToken : parsed.auth?.accessToken
+      return { token: typeof token === "string" ? token.trim() : undefined, found: true }
     } catch {
       return { found: true }
     }

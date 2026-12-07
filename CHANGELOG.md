@@ -5,6 +5,11 @@ All notable changes to `beeper-mcp`. Format based on
 
 ## [Unreleased]
 
+## [0.1.1] — 2026-12-07
+
+- Token files written by the Beeper CLI (`~/.beeper/targets/*.json`, token under `auth.accessToken`)
+  are read as well as `{accessToken}` and plain-text files.
+
 ## [0.1.0] — 2026-12-07
 
 First version.

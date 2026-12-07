@@ -499,6 +499,11 @@ try {
   const fromFileChat = (await fromFile.client.callTool({ name: "get_chat", arguments: { chatID: "chat-1" } })) as any
   check("a JSON token file with accessToken works", !fromFileChat.isError, fromFileChat)
   await fromFile.client.close()
+  writeFileSync(tokenFile, JSON.stringify({ id: "x", baseURL: fake.url, auth: { accessToken: fake.token, source: "manual" } }))
+  const fromTarget = await connect({ BEEPER_ACCESS_TOKEN: "", BEEPER_TOKEN_FILE: tokenFile })
+  const fromTargetChat = (await fromTarget.client.callTool({ name: "get_chat", arguments: { chatID: "chat-1" } })) as any
+  check("a Beeper CLI target file (auth.accessToken) works", !fromTargetChat.isError, fromTargetChat)
+  await fromTarget.client.close()
   rmSync(tokenFile, { force: true })
 
   console.log("local file allowlist")
